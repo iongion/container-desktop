@@ -6,6 +6,6 @@
   "dependencies": {
     "@container-desktop/container-client": "workspace:*",
     "@container-desktop/utils": "workspace:*",
-    "typebox": "1.4.7"
+    "typebox": "1.4.8"
   }
 }
