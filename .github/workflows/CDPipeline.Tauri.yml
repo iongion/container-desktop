@@ -100,7 +100,7 @@ jobs:
         with:
           ref: ${{ github.event.inputs.git-ref }}
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
       - name: Use pnpm (the packageManager version in package.json)
@@ -152,7 +152,7 @@ jobs:
         with:
           ref: ${{ github.event.inputs.git-ref }}
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
       - name: Download build artifacts
@@ -212,7 +212,7 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload website artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           # Name the artifact per run-attempt. Artifacts persist across a run's
           # attempts, so re-running ONLY this job would leave the previous attempt's
