@@ -99,7 +99,7 @@
     "@xterm/xterm": "6.0.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "axios": "1.21.1",
+    "axios": "1.22.0",
     "classnames": "2.5.1",
     "dayjs": "1.11.23",
     "deepmerge": "4.3.1",
