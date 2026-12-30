@@ -12,9 +12,10 @@ import {
 import { IconNames } from "@blueprintjs/icons";
 import { useMemo, useState } from "react";
 
-import type { Registry, RegistrySearchResult } from "@/container-client/types/registry";
+import type { RegistrySearchResult } from "@/container-client/types/registry";
 import { t } from "@/i18n";
 import { useSearchRegistry } from "./queries";
+import { buildSearchableRegistries } from "./SearchImagesDrawer.logic";
 import { SearchResultDrawer } from "./SearchResultDrawer";
 import { useConnectionRegistryGroups } from "./trustQueries";
 
@@ -22,28 +23,24 @@ import { useConnectionRegistryGroups } from "./trustQueries";
 // by the generated image catalog) and the existing pull drawer, so it works end-to-end in mock.
 export function SearchImagesDrawer({ onClose }: { onClose: () => void }) {
   const { data: groups = [] } = useConnectionRegistryGroups();
-  // Unique searchable registries across every connection (by name), so the user can pick where to search.
-  const registries = useMemo(() => {
-    const byName = new Map<string, Registry>();
-    for (const group of groups) {
-      for (const registry of group.registries) {
-        if (!byName.has(registry.name)) {
-          byName.set(registry.name, registry);
-        }
-      }
-    }
-    return [...byName.values()];
-  }, [groups]);
+  // Unique searchable registries across every connection, retaining the owning connection so the
+  // search runs against the engine that can actually query the selected registry.
+  const registries = useMemo(() => buildSearchableRegistries(groups), [groups]);
   const [registryName, setRegistryName] = useState("");
   const [term, setTerm] = useState("");
   const [selected, setSelected] = useState<RegistrySearchResult | undefined>();
   const search = useSearchRegistry();
   const results = search.data ?? [];
-  const activeRegistry = registries.find((r) => r.name === registryName) ?? registries[0];
+  const activeRegistry = registries.find((item) => item.registry.name === registryName) ?? registries[0];
 
   const runSearch = () => {
     if (activeRegistry && term.trim()) {
-      search.mutate({ term: term.trim(), registry: activeRegistry, filters: {} });
+      search.mutate({
+        term: term.trim(),
+        registry: activeRegistry.registry,
+        filters: {},
+        connectionId: activeRegistry.connectionId,
+      });
     }
   };
 
@@ -59,13 +56,13 @@ export function SearchImagesDrawer({ onClose }: { onClose: () => void }) {
       <div className="TrustPanelWrap SearchImagesWrap">
         <div className="SearchImagesBar">
           <HTMLSelect
-            value={activeRegistry?.name ?? ""}
+            value={activeRegistry?.registry.name ?? ""}
             onChange={(e) => setRegistryName(e.currentTarget.value)}
             disabled={registries.length === 0}
           >
-            {registries.map((registry) => (
-              <option key={registry.name} value={registry.name}>
-                {registry.name}
+            {registries.map((item) => (
+              <option key={item.registry.name} value={item.registry.name}>
+                {item.registry.name}
               </option>
             ))}
           </HTMLSelect>

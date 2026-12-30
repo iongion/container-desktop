@@ -39,9 +39,25 @@ export const useRemoveRegistry = (connId: string) => {
 };
 
 // Search is user-triggered with a term — a mutation returning the results (not a cached resource).
+// The connection id is required because the global Search images drawer can display registries from
+// several running engines at once; searching without that context falls back to an unrelated active
+// host (or no host at all) in the always-merged multi-connection workspace.
+export interface RegistrySearchRequest extends RegistrySearchOptions {
+  connectionId: string;
+}
+
+export async function searchRegistryForConnection(opts: RegistrySearchRequest) {
+  const host = await resolveConnectionHost(opts.connectionId);
+  if (!host) {
+    throw new Error(`No engine connection for ${opts.connectionId}`);
+  }
+  const searchOptions = { term: opts.term, registry: opts.registry, filters: opts.filters };
+  return new RegistriesAdapter(host).searchRegistry(searchOptions);
+}
+
 export const useSearchRegistry = () =>
   useMutation({
-    mutationFn: (opts: RegistrySearchOptions) => new RegistriesAdapter().searchRegistry(opts),
+    mutationFn: (opts: RegistrySearchRequest) => searchRegistryForConnection(opts),
   });
 
 export const usePullFromRegistry = (connId: string) => {
